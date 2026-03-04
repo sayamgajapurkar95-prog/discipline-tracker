@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Discipline Tracker</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            background-color: #eef2f3;
+        }
+
+        h1 {
+            margin-top: 20px;
+        }
+
+        .task {
+            margin: 8px;
+            font-size: 18px;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 8px 15px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        #result {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        .section {
+            margin-top: 40px;
+        }
+
+        input, textarea {
+            padding: 5px;
+            width: 200px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>🔥 Sayam's Discipline Tracker</h1>
+
+    <!-- DAILY CHECKLIST -->
+    <div class="section">
+        <h2>Daily Checklist</h2>
+
+        <div class="task"><input type="checkbox" class="taskbox"> Attend College</div>
+        <div class="task"><input type="checkbox" class="taskbox"> 1 Hr DSA</div>
+        <div class="task"><input type="checkbox" class="taskbox"> 1 Hr HTML</div>
+        <div class="task"><input type="checkbox" class="taskbox"> Workout</div>
+        <div class="task"><input type="checkbox" class="taskbox"> No Reels Before 6PM</div>
+        <div class="task"><input type="checkbox" class="taskbox"> English 30 mins</div>
+
+        <button onclick="checkProgress()">Save Today Progress</button>
+
+        <p id="result"></p>
+    </div>
+
+    <!-- WEEKLY GRAPH -->
+    <div class="section">
+        <h2>Weekly Progress</h2>
+        <canvas id="progressChart" width="400" height="200"></canvas>
+    </div>
+
+    <!-- FEEDBACK FORM -->
+    <div class="section">
+        <h2>Daily Feedback</h2>
+        <input type="text" id="mood" placeholder="How was your mood?"><br><br>
+        <textarea id="note" placeholder="Write short reflection"></textarea><br><br>
+        <button onclick="saveFeedback()">Save Feedback</button>
+        <p id="feedbackResult"></p>
+    </div>
+
+<script>
+    let weeklyData = [0,0,0,0,0,0,0];
+    let dayIndex = 0;
+
+    function checkProgress() {
+        let tasks = document.querySelectorAll(".taskbox");
+        let completed = 0;
+
+        tasks.forEach(task => {
+            if (task.checked) completed++;
+        });
+
+        document.getElementById("result").innerHTML =
+            "Completed " + completed + " out of " + tasks.length;
+
+        if (dayIndex < 7) {
+            weeklyData[dayIndex] = completed;
+            dayIndex++;
+            updateChart();
+        }
+    }
+
+    function saveFeedback() {
+        let mood = document.getElementById("mood").value;
+        let note = document.getElementById("note").value;
+
+        document.getElementById("feedbackResult").innerHTML =
+            "Saved! Mood: " + mood;
+
+        console.log("Reflection:", note);
+    }
+
+    const ctx = document.getElementById('progressChart').getContext('2d');
+
+    const progressChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+            datasets: [{
+                label: 'Tasks Completed',
+                data: weeklyData,
+                borderWidth: 1
+            }]
+        },
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 6
+                }
+            }
+        }
+    });
+
+    function updateChart() {
+        progressChart.update();
+    }
+</script>
+
+</body>
+</html>
